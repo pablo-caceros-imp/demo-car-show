@@ -11,6 +11,7 @@
       "agents/orchestrator.md",
       "agents/researcher.md",
       "agents/reviewer.md",
+      "skills/ai-dlc-from-openspec",
       "skills/ai-dlc-setup",
       "skills/ai-dlc-start",
       "skills/jira-work-item-authoring",

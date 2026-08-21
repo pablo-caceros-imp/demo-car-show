@@ -22,6 +22,11 @@ If the user's request is ambiguous about which one they mean, ask before
 proceeding — don't guess whether a bare string like "AIDLC-123" is meant
 literally as a ticket id or is just part of a description.
 
+This skill can also be invoked internally, at the end of
+`ai-dlc-from-openspec`, with a freshly created ticket id *and* an
+already-complete OpenSpec change path — that's just the work-item-ID
+entry source with the change path pre-resolved (see step 5).
+
 ## Steps
 
 1. **Read `ai-dlc-config.yaml`.**
@@ -64,12 +69,28 @@ literally as a ticket id or is just part of a description.
      already further along (show the state) and ask whether they want to
      resume there instead of restarting planning. Don't silently re-run
      planning over existing progress.
-   - If there's no existing state, derive a kebab-case slug from the
-     ticket's title, the same way `openspec-propose` would (e.g. "Add
-     user authentication" → `add-user-auth`). This is the *proposed*
-     path — the Architect creates the change on disk during `PLANNING`
-     (step 7 below); this skill does not create OpenSpec artifacts
-     itself.
+   - If there's no existing state, determine the change path: if the
+     caller (e.g. the `ai-dlc-from-openspec` skill) already handed you a
+     specific `openspec/changes/<slug>` path, use it as-is — don't
+     re-derive a different slug from the ticket title. Otherwise, derive
+     a kebab-case slug from the ticket's title, the same way
+     `openspec-propose` would (e.g. "Add user authentication" →
+     `add-user-auth`).
+   - Either way, check whether that path already exists and is already
+     complete: run `openspec status --change "<slug>" --json` and see if
+     every artifact in the required set (`applyRequires`, transitively
+     closed over `requires`) is `done` or legitimately `skipped`. This
+     covers both a change handed off already-complete from
+     `ai-dlc-from-openspec`, and someone who ran `openspec propose` by
+     hand before ever touching ai-dlc.
+     - **Already complete**: this is the *known-complete* path — note
+       this explicitly for the Orchestrator (it skips
+       Researcher/Architect during `PLANNING`; see
+       `agents/orchestrator.md`'s `PLANNING phase`).
+     - **Missing or incomplete**: this is the *proposed* path — the
+       Architect creates or continues the change on disk during
+       `PLANNING` (step 7 below); this skill does not create or
+       hand-author OpenSpec artifacts itself either way.
 
 6. **Initialize orchestration state and hand off to the Orchestrator:**
    ```
@@ -80,14 +101,21 @@ literally as a ticket id or is just part of a description.
    as the Orchestrator (`agents/orchestrator.md`), with:
    - the run id
    - the loaded requirement content (from the ticket or the user's direct ask)
-   - the proposed OpenSpec change path
-   as its starting context for the `PLANNING` phase described there.
+   - the OpenSpec change path, and whether step 5 found it *already
+     complete* or only *proposed*
+   as its starting context for the `PLANNING` phase described there —
+   the Orchestrator uses the already-complete/proposed distinction to
+   decide whether to spawn the Researcher/Architect at all (see
+   `agents/orchestrator.md`'s `PLANNING phase`).
 
 ## Output
 
 - Orchestration state initialized (or confirmed) for the ticket, at `PLANNING`.
-- The requirement content loaded and ready to hand to the Researcher/Architect.
-- An OpenSpec change path identified for the ticket.
+- The requirement content loaded and ready to hand to the Researcher/Architect
+  (or, if the change was already complete, straight to the Orchestrator's
+  completeness verification, skipping both).
+- An OpenSpec change path identified for the ticket, flagged as
+  already-complete or still-proposed.
 - Control handed to the Orchestrator to drive `PLANNING` onward.
 
 ## Guardrails
@@ -99,5 +127,7 @@ literally as a ticket id or is just part of a description.
 - Never create OpenSpec artifacts or start implementation from this
   skill — it only bootstraps state and hands off; see
   `agents/orchestrator.md`'s `PLANNING` phase for what happens next.
+  Step 5's `openspec status` check is detection, not authoring — it
+  only reads what's already on disk.
 - On resume (existing, non-`PLANNING` state), never restart planning
   without the user's explicit go-ahead.

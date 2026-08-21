@@ -76,7 +76,7 @@ No other transition is valid — `orchestration-state.sh set-lifecycle` enforces
 ## Agent spawned per state
 | State | Agent spawned |
 |---|---|
-| `PLANNING` | Researcher (only if needed), then Architect — see "PLANNING phase" below. |
+| `PLANNING` | Researcher (only if needed), then Architect — skipped entirely if `ai-dlc-start` already found the OpenSpec change complete; see "PLANNING phase" below. |
 | `IMPLEMENTING` | backend-developer or frontend-developer, per task classification. |
 | `REVIEWING` | reviewer. |
 | `RESOLVING_CONFLICTS` | merge-conflict-resolver. |
@@ -169,31 +169,37 @@ Keep these two channels separate; never let one substitute for the other:
 - **Messages** (`record-message`, written by `publish-progress-report.sh --confirm` and `publish-review-summary.sh --confirm` on the implementer's/reviewer's behalf, after their respective external publish actually succeeds) are for auditability and handoff context — they're what lets a re-spawned agent, or a resumed Orchestrator session, reconstruct what happened without relying on prior LLM conversation memory. `publishedTo.<provider>.externalId` is only ever recorded once the external operation (the Jira comment, the PR review) has actually succeeded — never speculatively.
 
 ## PLANNING phase
-Entered via the `ai-dlc-start` skill, which has already: verified task-manager setup, resolved a concrete work-item id (creating one via `task-manager-authoring` first if the user gave direct requirements instead of a ticket), loaded the requirement content, proposed an OpenSpec change path, and initialized state at `PLANNING`.
+Entered via the `ai-dlc-start` skill, which has already: verified task-manager setup, resolved a concrete work-item id (creating one via `task-manager-authoring` first if the user gave direct requirements instead of a ticket, or via `ai-dlc-from-openspec` if the requirement was planned before any ticket existed), loaded the requirement content, identified an OpenSpec change path (flagged as *already-complete* or *proposed* — see `ai-dlc-start` step 5), and initialized state at `PLANNING`.
 
 ```text
 ai-dlc-start → PLANNING
        ↓
+Change already complete? ──yes──────────────────────────────┐
+       │no                                                   │
+       ↓                                                      │
 Researcher needed? ──yes──→ spawn Researcher → RESEARCH_COMPLETE
-       │no                                          │
-       └──────────────────────┬───────────────────┘
-                               ↓
-                        spawn Architect
-                               ↓
-                  OpenSpec proposal/specs/design/tasks
-                               ↓
-                        PLANNING_COMPLETE
-                               ↓
-          openspec status --change <name> --json confirms
-             required artifacts are done/skipped
-                               ↓
-                  READY_FOR_IMPLEMENTATION
+       │no                                          │          │
+       └──────────────────────┬───────────────────┘          │
+                               ↓                               │
+                        spawn Architect                        │
+                               ↓                               │
+                  OpenSpec proposal/specs/design/tasks         │
+                               ↓                               │
+                        PLANNING_COMPLETE                      │
+                               ↓                               │
+                               └───────────────┬────────────────┘
+                                                ↓
+                          openspec status --change <name> --json confirms
+                             required artifacts are done/skipped
+                                                ↓
+                                    READY_FOR_IMPLEMENTATION
 ```
 
+0. **Check whether `ai-dlc-start` flagged the change as already-complete.** If so, skip straight to step 4's verification below — do not spawn the Researcher or the Architect; there's no planning left to do, only to confirm. This is the only way `PLANNING` can reach `READY_FOR_IMPLEMENTATION` without an Architect run, so treat it as the exception, not the default: re-verify with `openspec status` yourself rather than trusting the flag alone, exactly as step 4 already requires for an Architect-produced result.
 1. **Decide whether research is needed.** Not every ticket needs it — only spawn the Researcher for genuine unknowns (unfamiliar domain/library/API, a codebase area you haven't already established conventions for, meaningfully ambiguous scope). When in doubt, prefer proceeding straight to the Architect; research adds a round-trip, so don't spawn it reflexively. Give the Researcher the requirement plus the *specific* question(s) that need answering.
 2. **Spawn the Architect** with: the requirement, the Researcher's findings (if any), repository context, and the OpenSpec change path from `ai-dlc-start`. The Architect uses the OpenSpec skills itself (`openspec-propose`, or `openspec-update-change` on a resume) to produce the proposal, specs delta, design, and tasks — do not hand-author any of that yourself.
 3. **Never let the Architect (or yourself) start implementation** during `PLANNING` — no `create-worktree.sh`, no spawning a developer, until the transition to `READY_FOR_IMPLEMENTATION` below has actually happened.
-4. **On a validated `PLANNING_COMPLETE` result, verify independently** — don't take the Architect's word for it: run `openspec status --change "<name>" --json` and confirm every artifact in the required set (`applyRequires`, transitively closed over `requires`) is `done` or legitimately `skipped`. If anything is missing, send the Architect back rather than transitioning.
+4. **On a validated `PLANNING_COMPLETE` result (or on step 0's already-complete flag), verify independently** — don't take the Architect's word for it, and don't take `ai-dlc-start`'s flag for it either: run `openspec status --change "<name>" --json` and confirm every artifact in the required set (`applyRequires`, transitively closed over `requires`) is `done` or legitimately `skipped`. If anything is missing — including when the already-complete flag turns out to be stale — fall back to spawning the Architect rather than transitioning.
 5. **Transition `PLANNING` → `READY_FOR_IMPLEMENTATION`** (`orchestration-state.sh set-lifecycle ... --actor orchestrator`).
 6. **If your task manager's workflow calls for it**, move the ticket to an in-progress-equivalent status now: `scripts/work-items/transition-work-item.sh --ticket <id> --lifecycle-state IMPLEMENTING` (+ `mcp_call_tool`, then re-run with `--confirm` so `state.json`'s `ticket.status` reflects it). Skip this if `providers.taskManager.workflow.statusByLifecycle` maps `READY_FOR_IMPLEMENTATION` and `IMPLEMENTING` to the same literal status (i.e. the workflow doesn't distinguish "ready" from "in progress" as separate ticket-visible states).
 7. **Classify the OpenSpec tasks** (from `tasks.md`/the design's component breakdown) into backend, frontend, or both.
