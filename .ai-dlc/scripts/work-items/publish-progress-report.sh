@@ -47,7 +47,8 @@
 #                     every message is linked to the run that produced it.
 #   --pr-url <url>   URL of the PR implementing the ticket. Required.
 #   --summary <text> Short implementation summary. Required.
-#   --config <file>  Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>  Path to ai-dlc-config.yaml (default: alongside this scripts tree —
+#                     .ai-dlc/ai-dlc-config.yaml once installed).
 #   --confirm        Record the message now that the MCP call above
 #                     actually succeeded (requires --published-external-id).
 #   --published-external-id <id>  The task manager's comment id returned
@@ -66,7 +67,7 @@ log() { echo "$*" >&2; }
 die() { log "Error: $*"; exit 1; }
 
 usage() {
-  sed -n '2,57p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,58p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 ticket=""

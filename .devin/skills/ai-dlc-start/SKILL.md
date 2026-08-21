@@ -29,7 +29,7 @@ entry source with the change path pre-resolved (see step 5).
 
 ## Steps
 
-1. **Read `ai-dlc-config.yaml`.**
+1. **Read `.ai-dlc/ai-dlc-config.yaml`.**
 
 2. **Verify task-manager setup is complete** before doing anything else —
    the rest of this flow depends on it (loading ticket context, moving
@@ -123,7 +123,7 @@ entry source with the change path pre-resolved (see step 5).
 - Never fabricate a ticket id, or proceed with an un-ticketed requirement
   past step 3.
 - Never skip the task-manager verification in step 2, even if it seems
-  already configured from memory — check `ai-dlc-config.yaml` fresh.
+  already configured from memory — check `.ai-dlc/ai-dlc-config.yaml` fresh.
 - Never create OpenSpec artifacts or start implementation from this
   skill — it only bootstraps state and hands off; see
   `agents/orchestrator.md`'s `PLANNING` phase for what happens next.

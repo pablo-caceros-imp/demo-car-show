@@ -14,7 +14,7 @@ time.
 
 ## Prerequisites
 
-1. `providers.taskManager.type` is `jira` in `ai-dlc-config.yaml`.
+1. `providers.taskManager.type` is `jira` in `.ai-dlc/ai-dlc-config.yaml`.
 2. `providers.taskManager.mcpServer` is set and connects (`ai-dlc-setup`
    if not).
 3. `providers.taskManager.cloudId`, `project.key`, `issueTypes`, `workflow`,
@@ -112,7 +112,7 @@ through `create-work-item.sh`, which only emits Markdown.
    documented at the top of `create-work-item.sh`: `level`, `title`,
    `sections` (`goal`, `context`, `requirements`, `scopeIn`/`scopeOut`, `constraints`,
    `acceptanceCriteria`, `testNotes`, `dependsOn`), plus `projectKey`
-   (falls back to `ai-dlc-config.yaml`), `issueTypeName` (defaults to
+   (falls back to `.ai-dlc/ai-dlc-config.yaml`), `issueTypeName` (defaults to
    Epic/Story/Task), `parentKey`, `labels`, `priority`,
    `assigneeAccountId`, `additionalFields`. Follow the granularity
    guidance from `task-manager-authoring` for the item's level.
@@ -121,7 +121,7 @@ through `create-work-item.sh`, which only emits Markdown.
    a required section is missing) and prints
    `{ tool: "createJiraIssue", arguments: {...}, meta: { dependsOn } }`.
 4. Check `arguments.cloudId` and `arguments.projectKey` are populated (the
-   script defaults them from `ai-dlc-config.yaml`); fill in or ask the
+   script defaults them from `.ai-dlc/ai-dlc-config.yaml`); fill in or ask the
    user if either is missing.
 5. Call `mcp_call_tool` with `server_name: providers.taskManager.mcpServer`,
    `tool_name: "createJiraIssue"`, `arguments: <payload.arguments>`.
@@ -154,4 +154,4 @@ through `create-work-item.sh`, which only emits Markdown.
   script's built-in validation fail fast on missing required sections
   rather than creating a half-empty issue.
 - Never guess `cloudId`/`projectKey` — source them from
-  `ai-dlc-config.yaml` or ask the user.
+  `.ai-dlc/ai-dlc-config.yaml` or ask the user.

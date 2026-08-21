@@ -1,6 +1,6 @@
 ---
 name: ai-dlc-setup
-description: Get this project's task manager identified, connected (MCP server installed and authenticated), and oriented (project/board, issue types, workflow states, fields) so other AI-DLC skills never have to rediscover it. Use whenever ai-dlc-config.yaml is missing providers.taskManager's type, connection, or orientation data — e.g. when initializing AI-DLC for a repository, before authoring work items, or when the user asks to connect/set up the task manager integration.
+description: Get this project's task manager identified, connected (MCP server installed and authenticated), and oriented (project/board, issue types, workflow states, fields) so other AI-DLC skills never have to rediscover it. Use whenever .ai-dlc/ai-dlc-config.yaml is missing providers.taskManager's type, connection, or orientation data — e.g. when initializing AI-DLC for a repository, before authoring work items, or when the user asks to connect/set up the task manager integration.
 ---
 
 # AI-DLC Setup
@@ -9,7 +9,7 @@ description: Get this project's task manager identified, connected (MCP server i
 
 Take this project's task manager integration from nothing to fully usable,
 in three sequential stages, each persisted to `providers.taskManager` in
-`ai-dlc-config.yaml` so it's never rediscovered on a later run:
+`.ai-dlc/ai-dlc-config.yaml` so it's never rediscovered on a later run:
 
 1. **Recon** — which task manager does this project use?
 2. **Connect** — install and authenticate an MCP server for it.
@@ -18,7 +18,7 @@ in three sequential stages, each persisted to `providers.taskManager` in
 
 ## Determine where to start
 
-Read `ai-dlc-config.yaml` first and check `providers.taskManager`:
+Read `.ai-dlc/ai-dlc-config.yaml` first and check `providers.taskManager`:
 
 | Condition | Do this |
 |---|---|

@@ -38,7 +38,8 @@
 #   --summary <text> Short review summary. Required.
 #   --pr-url <url>   URL of the reviewed PR. Optional but recommended.
 #   --config <file>  Path to ai-dlc-config.yaml to source cloudId from
-#                     (default: repo root).
+#                     (default: alongside this scripts tree —
+#                     .ai-dlc/ai-dlc-config.yaml once installed).
 #   --out <file>     Write the resulting payload JSON to a file instead
 #                     of stdout.
 
@@ -48,7 +49,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 usage() {
-  sed -n '2,39p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 if ! command -v jq >/dev/null 2>&1; then

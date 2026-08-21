@@ -18,7 +18,9 @@
 #   scripts/workspace/clean-worktree.sh AIDLC-123 --force   # abandoned ticket, no merge check
 #
 # Flags:
-#   --config <file>  Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>  Path to ai-dlc-config.yaml (default:
+#                     .ai-dlc/ai-dlc-config.yaml, falling back to
+#                     <repo root>/ai-dlc-config.yaml if that's absent).
 #   --force          Skip the "PR must be merged" check.
 #   --json           Print the result as JSON instead of plain text.
 
@@ -30,7 +32,7 @@ log() { echo "$*" >&2; }
 die() { log "Error: $*"; exit 1; }
 
 usage() {
-  sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 ticket_id=""
@@ -64,7 +66,13 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 MAIN_REPO_ROOT="$(git rev-parse --git-common-dir)"
 MAIN_REPO_ROOT="$(cd "$MAIN_REPO_ROOT/.." && pwd)"
 
-config_path="${config_file:-$MAIN_REPO_ROOT/ai-dlc-config.yaml}"
+if [[ -n "$config_file" ]]; then
+  config_path="$config_file"
+elif [[ -f "$MAIN_REPO_ROOT/.ai-dlc/ai-dlc-config.yaml" ]]; then
+  config_path="$MAIN_REPO_ROOT/.ai-dlc/ai-dlc-config.yaml"
+else
+  config_path="$MAIN_REPO_ROOT/ai-dlc-config.yaml"
+fi
 
 trim_yaml_value() {
   sed -E "s/^[[:space:]]*//; s/[[:space:]]*(#.*)?\$//; s/^[\"']//; s/[\"']\$//"

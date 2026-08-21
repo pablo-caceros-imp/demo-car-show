@@ -6,7 +6,8 @@
 # pass/fail (see item 20 in the design — recovery is a separate script's
 # job, e.g. clean-worktree.sh).
 #
-# Reads defaults from ai-dlc-config.yaml:
+# Reads defaults from .ai-dlc/ai-dlc-config.yaml (falling back to
+# <repo root>/ai-dlc-config.yaml if that's absent):
 #   workspace.directory        (default: .worktrees)
 #   workspace.branchPrefix     (default: ai/)
 #   workspace.protectedBranches (inline list, default: [main, master])
@@ -28,7 +29,9 @@
 # worktree's directory name.
 #
 # Flags:
-#   --config <file>          Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>          Path to ai-dlc-config.yaml (default:
+#                            .ai-dlc/ai-dlc-config.yaml, falling back to
+#                            <repo root>/ai-dlc-config.yaml if absent).
 #   --role <role>            Calling agent's role (e.g. backend-developer).
 #                            Only backend-developer/frontend-developer may
 #                            modify code; other roles fail validation.
@@ -56,7 +59,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
-  sed -n '2,49p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,55p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { echo "$*" >&2; }
@@ -114,7 +117,13 @@ current_worktree_abs="$(git rev-parse --show-toplevel)"
 main_repo_root="$(git rev-parse --git-common-dir)"
 main_repo_root="$(cd "$main_repo_root/.." && pwd)"
 
-config_path="${config_file:-$main_repo_root/ai-dlc-config.yaml}"
+if [[ -n "$config_file" ]]; then
+  config_path="$config_file"
+elif [[ -f "$main_repo_root/.ai-dlc/ai-dlc-config.yaml" ]]; then
+  config_path="$main_repo_root/.ai-dlc/ai-dlc-config.yaml"
+else
+  config_path="$main_repo_root/ai-dlc-config.yaml"
+fi
 
 trim_yaml_value() {
   sed -E "s/^[[:space:]]*//; s/[[:space:]]*(#.*)?\$//; s/^[\"']//; s/[\"']\$//"

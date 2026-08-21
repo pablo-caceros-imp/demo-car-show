@@ -3,7 +3,8 @@
 # Creates an isolated git worktree + branch for a task manager ticket, so an
 # agent (or a human) can work on it without disturbing the main checkout.
 #
-# Reads defaults from ai-dlc-config.yaml:
+# Reads defaults from .ai-dlc/ai-dlc-config.yaml (falling back to
+# <repo root>/ai-dlc-config.yaml if that's absent):
 #   workspace.directory      (default: .worktrees)
 #   workspace.branchPrefix   (default: ai/)
 #
@@ -22,7 +23,9 @@
 #                        e.g. main).
 #   --branch-prefix <p> Override workspace.branchPrefix from config.
 #   --dir <path>        Override workspace.directory from config.
-#   --config <file>     Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>     Path to ai-dlc-config.yaml (default:
+#                        .ai-dlc/ai-dlc-config.yaml, falling back to
+#                        <repo root>/ai-dlc-config.yaml if that's absent).
 #   --no-fetch          Skip `git fetch origin` (useful when offline).
 #   --force             Reuse an already-existing local branch instead of
 #                        failing (still fails if it's checked out elsewhere).
@@ -38,7 +41,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
-  sed -n '2,33p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,37p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 log() { echo "$*" >&2; }
@@ -102,7 +105,13 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-config_path="${config_file:-$REPO_ROOT/ai-dlc-config.yaml}"
+if [[ -n "$config_file" ]]; then
+  config_path="$config_file"
+elif [[ -f "$REPO_ROOT/.ai-dlc/ai-dlc-config.yaml" ]]; then
+  config_path="$REPO_ROOT/.ai-dlc/ai-dlc-config.yaml"
+else
+  config_path="$REPO_ROOT/ai-dlc-config.yaml"
+fi
 
 # Minimal, targeted extraction of workspace.directory and
 # workspace.branchPrefix from ai-dlc-config.yaml, without pulling in a YAML

@@ -28,11 +28,19 @@ already has a ticket (or wants one created upfront), send them to
    `add-dark-mode`). This fixes the OpenSpec change path,
    `openspec/changes/<slug>`, for the rest of this flow.
 
-2. **Run the `openspec-propose` skill/workflow** against that path. This
-   is a conversational loop, not a one-shot call — let the user iterate
-   on the proposal, spec delta, design, and tasks directly (editing
-   OpenSpec files, asking for revisions, etc.) for as long as they want.
-   Do not rush to step 3 just because a first draft exists.
+2. **Enter the `openspec-explore` skill/stance** against that path. This
+   is a conversational loop, not a one-shot call — let the user think
+   out loud, question assumptions, and iterate on the requirement itself
+   before anything is formalized. No change directory or artifacts need
+   to exist yet.
+
+   As the requirement solidifies, follow `openspec-explore`'s own
+   capture logic to turn insights into OpenSpec artifacts incrementally
+   (scaffolding the change on first capture, then writing/updating
+   `proposal.md`, `specs/<capability-path>/spec.md`, `design.md`,
+   `tasks.md` as decisions crystallize) — do not separately invoke
+   `openspec-propose`. Keep exploring and capturing for as long as the
+   user wants; do not rush to step 3 just because a first draft exists.
 
 3. **Gate on completeness only** — once the user is done iterating (or
    says so), run `openspec status --change "<slug>" --json` and confirm
@@ -83,8 +91,8 @@ already has a ticket (or wants one created upfront), send them to
 
 - Never create the ticket before `openspec status` reports the required
   artifacts complete — an in-progress change is not ready to be filed.
-- Never hand-author OpenSpec artifacts outside the `openspec-propose`
-  workflow, and never start `openspec-apply-change` from here —
+- Never hand-author OpenSpec artifacts outside the `openspec-explore`
+  capture workflow, and never start `openspec-apply-change` from here —
   implementation is still the Orchestrator/developer's job, entered only
   through the `ai-dlc-start` handoff in step 5.
 - Never skip the internal `ai-dlc-start` handoff and try to drive

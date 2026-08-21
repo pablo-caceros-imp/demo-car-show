@@ -109,6 +109,12 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 worktree_abs="$(git rev-parse --show-toplevel)"
+# .ai-dlc/ only exists in the main checkout, not per-worktree — resolve
+# the main repo root via git-common-dir, same convention as
+# clean-worktree.sh/validate-worktree.sh, rather than this worktree's own
+# top-level directory.
+main_repo_root="$(git rev-parse --git-common-dir)"
+main_repo_root="$(cd "$main_repo_root/.." && pwd)"
 
 # --- Identify the current work item (same convention as
 # scripts/workspace/validate-worktree.sh, kept minimal here) -----------
@@ -133,7 +139,11 @@ read_workspace_field() {
   ' "$file" | trim_yaml_value
 }
 
-config_path="$worktree_abs/ai-dlc-config.yaml"
+if [[ -f "$main_repo_root/.ai-dlc/ai-dlc-config.yaml" ]]; then
+  config_path="$main_repo_root/.ai-dlc/ai-dlc-config.yaml"
+else
+  config_path="$main_repo_root/ai-dlc-config.yaml"
+fi
 branch_prefix="$(read_workspace_field "$config_path" "branchPrefix" || true)"
 branch_prefix="${branch_prefix:-ai/}"
 current_branch="$(git branch --show-current 2>/dev/null || true)"

@@ -11,13 +11,13 @@ missing.
 
 ## Prerequisites
 
-1. `providers.taskManager.type` must already be set in `ai-dlc-config.yaml`.
+1. `providers.taskManager.type` must already be set in `.ai-dlc/ai-dlc-config.yaml`.
    - If it is not set, go back to `../SKILL.md` and run `recon.md` first,
      then stop and let the user re-invoke this skill.
 
 ## Steps
 
-1. Read `ai-dlc-config.yaml` and note `providers.taskManager.type` and, if
+1. Read `.ai-dlc/ai-dlc-config.yaml` and note `providers.taskManager.type` and, if
    present, `providers.taskManager.mcpServer`.
 
 2. Check what's already configured:
@@ -76,7 +76,7 @@ missing.
    - If the server reports `auth-required` or fails to start, report the
      exact error and stop — do not silently retry with guessed credentials.
 
-7. Persist the result in `ai-dlc-config.yaml`:
+7. Persist the result in `.ai-dlc/ai-dlc-config.yaml`:
 
    ```yaml
    providers:
@@ -95,7 +95,7 @@ missing.
 ## Output
 
 - MCP server for the configured task manager is added and connected.
-- `providers.taskManager.mcpServer` is set in `ai-dlc-config.yaml`.
+- `providers.taskManager.mcpServer` is set in `.ai-dlc/ai-dlc-config.yaml`.
 - A short summary of the tools now available for authoring work items.
 
 ## Guardrails

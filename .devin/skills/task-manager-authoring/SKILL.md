@@ -13,13 +13,13 @@ agents enough context to pick up the work without re-deriving it.
 
 ## Prerequisites
 
-1. `providers.taskManager.type` is set in `ai-dlc-config.yaml`.
+1. `providers.taskManager.type` is set in `.ai-dlc/ai-dlc-config.yaml`.
    - If not, run `ai-dlc-setup` first.
 2. `providers.taskManager.mcpServer` is set and the server connects.
    - If not, run `ai-dlc-setup` first.
 3. The target project/board, issue types, and workflow are known via
    `providers.taskManager.project` / `issueTypes` / `workflow` / `fields`
-   in `ai-dlc-config.yaml`. If any of this is missing, run `ai-dlc-setup`
+   in `.ai-dlc/ai-dlc-config.yaml`. If any of this is missing, run `ai-dlc-setup`
    first rather than guessing it here.
 
 ## Provider-specific authoring

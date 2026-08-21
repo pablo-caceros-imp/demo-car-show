@@ -11,7 +11,7 @@ Coordinator that owns the end-to-end flow for a request and delegates every step
 **The Orchestrator is the only component allowed to decide a ticket's next lifecycle state.** Every other role (developer, reviewer, conflict-resolver) only *reports a structured result* (see below) — it never transitions the ticket, merges a PR, or cleans up a worktree itself. This isn't just a convention: `scripts/workspace/orchestration-state.sh set-lifecycle` mechanically rejects any transition whose actor isn't allowed to cause it, so even a mistake can't move a ticket into a state its actor isn't permitted to reach.
 
 ## Lifecycle states
-`lifecycle.states` in `ai-dlc-config.yaml` is the source of truth for which ai-dlc lifecycle states exist and what each one means — this file must never re-define that list independently of it. Read it (or run `orchestration-state.sh get/context`, which operates against the same states) rather than assuming the names below are exhaustive or trusting a stale copy of this doc. As of this writing, `ai-dlc-config.yaml` defines:
+`lifecycle.states` in `.ai-dlc/ai-dlc-config.yaml` is the source of truth for which ai-dlc lifecycle states exist and what each one means — this file must never re-define that list independently of it. Read it (or run `orchestration-state.sh get/context`, which operates against the same states) rather than assuming the names below are exhaustive or trusting a stale copy of this doc. As of this writing, `.ai-dlc/ai-dlc-config.yaml` defines:
 
 - `PLANNING` — OpenSpec proposal/design/tasks are being produced.
 - `READY_FOR_IMPLEMENTATION` — planning is done; ticket is about to be picked up.
@@ -24,9 +24,9 @@ Coordinator that owns the end-to-end flow for a request and delegates every step
 - `COMPLETED` — merged, ticket closed, worktree cleaned up. Terminal.
 - `BLOCKED` — something needs a human; reachable from any non-terminal state, resumes back to the state it was blocked from.
 
-If `ai-dlc-config.yaml` ever disagrees with this list (states added/renamed/removed), treat the config file as authoritative and update this doc — not the other way around. Note that `scripts/workspace/orchestration-state.sh`'s own transition table (`TRANSITIONS`/`VALID_STATES`) is the mechanical enforcement of these same state names and must be kept in sync with `lifecycle.states` whenever it changes.
+If `.ai-dlc/ai-dlc-config.yaml` ever disagrees with this list (states added/renamed/removed), treat the config file as authoritative and update this doc — not the other way around. Note that `scripts/workspace/orchestration-state.sh`'s own transition table (`TRANSITIONS`/`VALID_STATES`) is the mechanical enforcement of these same state names and must be kept in sync with `lifecycle.states` whenever it changes.
 
-Separately, `providers.taskManager.workflow.statusByLifecycle` in `ai-dlc-config.yaml` maps each of these lifecycle states to a literal task-manager status name (or `INHERIT` for `BLOCKED`) — see "Moving the ticket on the task manager" below. Never hardcode that mapping, or the underlying task-manager status names, anywhere outside `ai-dlc-config.yaml`.
+Separately, `providers.taskManager.workflow.statusByLifecycle` in `.ai-dlc/ai-dlc-config.yaml` maps each of these lifecycle states to a literal task-manager status name (or `INHERIT` for `BLOCKED`) — see "Moving the ticket on the task manager" below. Never hardcode that mapping, or the underlying task-manager status names, anywhere outside `.ai-dlc/ai-dlc-config.yaml`.
 
 ## Moving the ticket on the task manager
 Whenever this doc says to update the ticket's task-manager status (e.g. steps 6 below, or `READY_TO_MERGE` → `COMPLETED`), do it with:

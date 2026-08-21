@@ -48,7 +48,7 @@
 #                              COMPLETED) — must be a key under
 #                              `lifecycle.states` in ai-dlc-config.yaml.
 #                              Required.
-#   --config <file>          Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>          Path to ai-dlc-config.yaml (default: alongside this scripts tree — .ai-dlc/ai-dlc-config.yaml once installed).
 #   --confirm                Record the resolved status into
 #                              .ai-dlc/workflow/<TICKET>/state.json now
 #                              that the MCP call above actually succeeded,

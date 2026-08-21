@@ -16,7 +16,7 @@ Supported examples:
 
 ## Steps
 
-1. Read `ai-dlc-config.yaml`.
+1. Read `.ai-dlc/ai-dlc-config.yaml`.
 
 2. Check whether `providers.taskManager.type` is already configured.
 
@@ -35,7 +35,7 @@ Supported examples:
      - Existing MCP configuration
 
 5. If exactly one provider can be identified confidently:
-   - Persist it in `ai-dlc-config.yaml`.
+   - Persist it in `.ai-dlc/ai-dlc-config.yaml`.
 
 6. If the provider cannot be determined confidently:
    - Ask the user which task manager the project uses.

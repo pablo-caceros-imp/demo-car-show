@@ -28,7 +28,7 @@
 #   --title <text>  PR title (default: "<ticket>: <branch, humanized>").
 #   --body <text>   PR body (default: a short "Implements <ticket>." stub).
 #   --base <ref>    Base branch (default: origin's default branch).
-#   --config <file> Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file> Path to ai-dlc-config.yaml (default: alongside this scripts tree — .ai-dlc/ai-dlc-config.yaml once installed).
 #   --draft         Create as a draft PR.
 #   --json          Print the result as JSON instead of plain text.
 

@@ -97,8 +97,8 @@ workdir="$(json_field "workdir" "$payload")"
 
 repo_dir="${workdir:-$PWD}"
 
-# --- Load protected branches from ai-dlc-config.yaml (same convention as
-# scripts/workspace/validate-worktree.sh) --------------------------------
+# --- Load protected branches from .ai-dlc/ai-dlc-config.yaml (same
+# convention as scripts/workspace/validate-worktree.sh) ------------------
 
 trim_yaml_value() {
   sed -E "s/^[[:space:]]*//; s/[[:space:]]*(#.*)?\$//; s/^[\"']//; s/[\"']\$//"
@@ -132,7 +132,20 @@ read_flow_list() {
   done
 }
 
-config_path="$(git -C "$repo_dir" rev-parse --show-toplevel 2>/dev/null || echo "$repo_dir")/ai-dlc-config.yaml"
+# Resolve the *main* repo root (not just this worktree's own top-level
+# directory — .ai-dlc/ only exists in the main checkout, not per-worktree)
+# via git-common-dir, same convention as clean-worktree.sh/validate-worktree.sh.
+main_repo_root="$(git -C "$repo_dir" rev-parse --git-common-dir 2>/dev/null)"
+if [[ -n "$main_repo_root" ]]; then
+  main_repo_root="$(cd "$main_repo_root/.." && pwd)"
+else
+  main_repo_root="$repo_dir"
+fi
+if [[ -f "$main_repo_root/.ai-dlc/ai-dlc-config.yaml" ]]; then
+  config_path="$main_repo_root/.ai-dlc/ai-dlc-config.yaml"
+else
+  config_path="$main_repo_root/ai-dlc-config.yaml"
+fi
 protected_raw="$(read_workspace_field "$config_path" "protectedBranches" || true)"
 mapfile -t protected_branches < <(
   if [[ -n "$protected_raw" ]]; then

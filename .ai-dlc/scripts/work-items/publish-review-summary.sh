@@ -41,7 +41,8 @@
 #   --verdict <v>    APPROVED or CHANGES_REQUIRED. Required.
 #   --summary <text> Short review summary. Required.
 #   --pr-url <url>   URL of the reviewed PR. Optional but recommended.
-#   --config <file>  Path to ai-dlc-config.yaml (default: repo root).
+#   --config <file>  Path to ai-dlc-config.yaml (default: alongside this scripts tree —
+#                     .ai-dlc/ai-dlc-config.yaml once installed).
 #   --confirm        Record the REVIEW_FEEDBACK message now that the MCP
 #                     call above actually succeeded (requires
 #                     --published-external-id).
@@ -60,7 +61,7 @@ log() { echo "$*" >&2; }
 die() { log "Error: $*"; exit 1; }
 
 usage() {
-  sed -n '2,51p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,52p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 ticket=""
