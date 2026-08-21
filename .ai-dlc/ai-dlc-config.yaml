@@ -1,0 +1,59 @@
+version: 1
+
+lifecycle:
+  states:
+    PLANNING: "OpenSpec planning artifacts are being produced."
+    READY_FOR_IMPLEMENTATION: "Planning is complete and implementation can start."
+    IMPLEMENTING: "A developer agent is implementing the assigned work."
+    READY_FOR_REVIEW: "Implementation is complete and ready for review."
+    REVIEWING: "A reviewer agent is evaluating the implementation."
+    CHANGES_REQUIRED: "Review feedback requires additional implementation."
+    READY_TO_MERGE: "The implementation is approved and ready for merge."
+    RESOLVING_CONFLICTS: "Merge conflicts are being resolved."
+    COMPLETED: "The PR is merged and the work item is complete."
+    BLOCKED: "Human intervention is required."
+
+project:
+  name: demo-car-show
+
+providers:
+  taskManager:
+    type: jira
+    mcpServer: jira
+    cloudId: pablo-caceros.atlassian.net
+    project:
+      key: KAN
+      name: demo-ai-dlc
+    issueTypes:
+      - Epic
+      - Story
+      - Task
+      - Subtask
+      - Feature
+      - Bug
+    workflow:
+      statuses:
+        - To Do
+        - In Progress
+        - In Review
+        - Done
+      statusByLifecycle:
+        PLANNING: To Do
+        READY_FOR_IMPLEMENTATION: To Do
+        IMPLEMENTING: In Progress
+        READY_FOR_REVIEW: In Progress
+        REVIEWING: In Progress
+        CHANGES_REQUIRED: In Progress
+        READY_TO_MERGE: In Progress
+        RESOLVING_CONFLICTS: In Progress
+        COMPLETED: Done
+        BLOCKED: INHERIT
+    fields:
+      parentLink: parent
+
+  sourceControl:
+    type: github
+
+workspace:
+  directory: .worktrees
+  branchPrefix: ai/

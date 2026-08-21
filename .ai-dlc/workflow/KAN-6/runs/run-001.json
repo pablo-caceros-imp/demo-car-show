@@ -1,0 +1,12 @@
+{
+  "id": "run-001",
+  "ticketId": "KAN-6",
+  "role": "architect",
+  "status": "INTERRUPTED",
+  "startedAt": "2026-08-21T16:55:23Z",
+  "completedAt": "2026-08-21T16:55:42Z",
+  "input": null,
+  "result": {
+    "reason": "started with malformed input path, redoing"
+  }
+}

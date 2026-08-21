@@ -1,0 +1,7 @@
+{"at": "2026-08-21T16:55:04Z", "type": "LIFECYCLE_CHANGED", "from": null, "to": "PLANNING", "actor": "orchestrator", "note": "initialized"}
+{"at": "2026-08-21T16:58:04Z", "type": "LIFECYCLE_CHANGED", "from": "PLANNING", "to": "READY_FOR_IMPLEMENTATION", "actor": "orchestrator", "note": "Architect completed planning; openspec status confirms all artifacts done."}
+{"at": "2026-08-21T16:58:40Z", "type": "LIFECYCLE_CHANGED", "from": "READY_FOR_IMPLEMENTATION", "to": "IMPLEMENTING", "actor": "orchestrator", "note": "Worktree created; spawning frontend-developer."}
+{"at": "2026-08-21T17:05:51Z", "type": "LIFECYCLE_CHANGED", "from": "IMPLEMENTING", "to": "READY_FOR_REVIEW", "actor": "developer", "note": "PR opened (#1), progress report published."}
+{"at": "2026-08-21T17:05:57Z", "type": "LIFECYCLE_CHANGED", "from": "READY_FOR_REVIEW", "to": "REVIEWING", "actor": "orchestrator", "note": "Spawning reviewer for PR #1."}
+{"at": "2026-08-21T17:09:47Z", "type": "LIFECYCLE_CHANGED", "from": "REVIEWING", "to": "READY_TO_MERGE", "actor": "reviewer", "note": "Reviewer approved PR #1."}
+{"at": "2026-08-21T17:12:27Z", "type": "LIFECYCLE_CHANGED", "from": "READY_TO_MERGE", "to": "COMPLETED", "actor": "orchestrator", "note": "PR #1 merged into main."}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "openspec": true,
+  "devin": {
+    "hooks": true,
+    "assets": [
+      "agents/architect.md",
+      "agents/backend-developer.md",
+      "agents/frontend-developer.md",
+      "agents/merge-conflict-resolver.md",
+      "agents/orchestrator.md",
+      "agents/researcher.md",
+      "agents/reviewer.md",
+      "skills/ai-dlc-setup",
+      "skills/ai-dlc-start",
+      "skills/jira-work-item-authoring",
+      "skills/task-manager-authoring"
+    ]
+  },
+  "claude": {
+    "settings": false,
+    "claudeMd": false,
+    "assets": []
+  }
+}
