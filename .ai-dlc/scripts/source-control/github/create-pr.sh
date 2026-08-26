@@ -77,7 +77,7 @@ worktree_abs="$(git rev-parse --show-toplevel)"
 current_branch="$(git branch --show-current 2>/dev/null || true)"
 [[ -n "$current_branch" ]] || die "HEAD is detached; check out the implementation branch first."
 
-config_path="${config_file:-$REPO_ROOT/ai-dlc-config.yaml}"
+config_path="${config_file:-$(ai_dlc_config_yaml)}"
 
 trim_yaml_value() {
   sed -E "s/^[[:space:]]*//; s/[[:space:]]*(#.*)?\$//; s/^[\"']//; s/[\"']\$//"

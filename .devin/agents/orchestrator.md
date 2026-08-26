@@ -112,7 +112,7 @@ and context, the specs supply requirements and acceptance criteria. That is the
 whole reason the work item is created after planning rather than before.
 
 ```
-scripts/work-items/create-work-item.sh --input item.json
+.ai-dlc/scripts/work-items/create-work-item.sh --input item.json
 ```
 
 It prints an `mcp_call_tool` payload; execute it, and keep the id the task
@@ -122,7 +122,7 @@ manager returns. Default to a `task` level for a single scoped change; use a
 ## Step 3: Initialize workflow state
 
 ```
-scripts/workflow/workflow-init.sh --ticket <id> \
+.ai-dlc/scripts/workflow/workflow-init.sh --ticket <id> \
   --openspec-change <change-path> --ticket-provider <provider> --ticket-status <status>
 ```
 
@@ -133,7 +133,7 @@ a resumed session can call it without checking first.
 
 1. **Classify the OpenSpec tasks** from `tasks.md` and the design's component
    breakdown into backend, frontend, or both.
-2. **Create the worktree**: `scripts/workspace/create-worktree.sh <id>`.
+2. **Create the worktree**: `.ai-dlc/scripts/workspace/create-worktree.sh <id>`.
 3. **Transition** to `IMPLEMENTING`, recording where the work lives:
    `workflow-transition.sh --ticket <id> --state IMPLEMENTING --actor orchestrator
    --branch <branch> --worktree <path>`.
@@ -179,7 +179,7 @@ An approval is necessary but not sufficient — the branch must also still merge
 cleanly, and that can change independently of the review.
 
 ```
-scripts/workspace/check-mergeability.sh
+.ai-dlc/scripts/source-control/github/check-mergeability.sh
 ```
 
 - **`MERGEABLE`** → `merge-pr.sh` → `transition-work-item.sh --lifecycle-state
@@ -226,7 +226,7 @@ and nothing after it. Allowed tokens per role live in `lifecycle.results` in the
 config — a result token is never a lifecycle state name.
 
 **Validation — reject, don't interpret.** Pipe every result through
-`scripts/workflow/agent-result.sh --role <role>`. It rejects deterministically
+`.ai-dlc/scripts/workflow/agent-result.sh --role <role>`. It rejects deterministically
 (bad JSON, a token that role may not report, a missing `summary`/
 `blockingReason`/`prUrl`/`issues`) and prints the state to transition to, or
 `NONE`. Treat a rejection like a missing result: ask the agent to re-state it in
@@ -247,8 +247,8 @@ the work item. A message saying "looks good now" is never an implicit approval.
 Never assume the current state from conversation memory; a previous session may
 have stopped mid-flow.
 
-- `scripts/workflow/workflow-list.sh` — everything with workflow state
-- `scripts/workflow/workflow-show.sh --ticket <id>` — where this one actually is
+- `.ai-dlc/scripts/workflow/workflow-list.sh` — everything with workflow state
+- `.ai-dlc/scripts/workflow/workflow-show.sh --ticket <id>` — where this one actually is
 
 Pick up from the persisted state. If `activeAgent` still points at a run, decide
 whether that agent is genuinely running or died, and `interrupt` it before

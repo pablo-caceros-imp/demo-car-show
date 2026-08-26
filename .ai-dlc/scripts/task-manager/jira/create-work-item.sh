@@ -54,6 +54,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+# shellcheck source=../../lib/config.sh
+source "$REPO_ROOT/scripts/lib/config.sh"
 
 usage() {
   sed -n '2,42p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -110,7 +112,7 @@ if ! jq_parse_error="$(printf '%s' "$raw" | jq empty 2>&1 1>/dev/null)"; then
   exit 1
 fi
 
-config_path="${config_file:-$REPO_ROOT/ai-dlc-config.yaml}"
+config_path="${config_file:-$(ai_dlc_config_yaml)}"
 
 # Minimal, targeted extraction of providers.taskManager.cloudId and
 # providers.taskManager.project.key from ai-dlc-config.yaml, without

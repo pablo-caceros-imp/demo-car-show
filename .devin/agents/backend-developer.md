@@ -14,8 +14,8 @@ Server-side implementer. Builds the APIs, services, data layers, and business lo
 
 ## Workspace
 This role always runs inside the git worktree created for its ticket
-(`scripts/workspace/create-worktree.sh`). The `SessionStart` hook
-(`scripts/hooks/session-start-validate-worktree.sh`) has already validated
+(`.ai-dlc/scripts/workspace/create-worktree.sh`). The `SessionStart` hook
+(`.ai-dlc/scripts/hooks/session-start-validate-worktree.sh`) has already validated
 that worktree before this role begins — correct branch, not main/master, no
 unfinished merge/rebase, role/lock/lifecycle checks, etc. Do not re-run
 `validate-worktree.sh` yourself; if the workspace were invalid, the session
@@ -32,7 +32,7 @@ around it.
 ## Finishing implementation
 Once the implementation, tests, and docs for the ticket are done, this
 role must run the handoff sequence below before ending the session — the
-`Stop` hook (`scripts/hooks/validate-agent-completion.sh`) blocks stopping
+`Stop` hook (`.ai-dlc/scripts/hooks/validate-agent-completion.sh`) blocks stopping
 until both steps are confirmed done. Both scripts need the run id the
 Orchestrator started for this session (`workflow-run.sh start`)
 — pass it as `--run-id`:
@@ -40,11 +40,11 @@ Orchestrator started for this session (`workflow-run.sh start`)
 ```text
 Implementation complete
         ↓
-scripts/source-control/github/create-pr.sh   (creates the PR, or returns
+.ai-dlc/scripts/source-control/github/create-pr.sh   (creates the PR, or returns
         ↓                                      the existing one — idempotent;
         ↓                                      records the PR into the
         ↓                                      ticket's workflow state)
-scripts/work-items/publish-progress-report.sh --run-id <id> (prepares the
+.ai-dlc/scripts/work-items/publish-progress-report.sh --run-id <id> (prepares the
         ↓                                      report; then call mcp_call_tool
         ↓                                      with the printed payload; then
         ↓                                      re-run with --confirm
@@ -63,9 +63,9 @@ specific missing step) rather than trying to work around it.
 
 Once `Stop` allows the session to end, the final response must end with
 exactly one fenced `` ```json `` code block, containing exactly one JSON
-object matching the shared result contract (`agents/orchestrator.md`),
+object matching the shared result contract (defined by the `orchestrator` agent),
 and nothing after it. The Orchestrator validates this with
-`scripts/workflow/agent-result.sh --role backend-developer`
+`.ai-dlc/scripts/workflow/agent-result.sh --role backend-developer`
 before trusting it.
 
 ```json
@@ -90,7 +90,7 @@ required `blockingReason`:
 ```
 
 This is the only thing the Orchestrator parses to decide the next state —
-never call the `scripts/workflow/` scripts, merge anything, or transition the
+never call the `.ai-dlc/scripts/workflow/` scripts, merge anything, or transition the
 ticket yourself; reporting this result is the entirety of your job here.
 
 ## Outputs
@@ -101,5 +101,5 @@ ticket yourself; reporting this result is the entirety of your job here.
 ## Constraints
 - Do not change frontend code unless explicitly assigned.
 - Stay within the scope of the provided backend tasks.
-- Never call the `scripts/workflow/` scripts, `merge-pr.sh`, or
+- Never call the `.ai-dlc/scripts/workflow/` scripts, `merge-pr.sh`, or
   `transition-work-item.sh` — those are Orchestrator-only.

@@ -88,7 +88,7 @@ artifacts. It does not count as approval of the generated implementation plan.
 
 Progress:
 
-- [ ] Step 1: Explore the requirement
+- [ ] Step 1: Explore the requirement (must yield a turn to the user)
 - [ ] Step 2: Determine the OpenSpec change name
 - [ ] Step 3: Generate the implementation plan
 - [ ] Step 4: Validate planning completion
@@ -111,7 +111,13 @@ reimplement the `openspec-explore` instructions inside this skill.
 Pass the user's feature request and relevant conversation context to
 `openspec-explore`.
 
-Remain in exploration while there is material ambiguity about things such as:
+`openspec-explore` describes itself as "a stance, not a workflow" with "no
+fixed steps, no required sequence, no mandatory outputs". That is true of
+explore mode in general. Inside this workflow it is not: exploration here has
+one mandatory output, defined by the gate below.
+
+Explore the requirement with the user. Surface the questions that actually
+matter for this feature — things like:
 
 - the desired outcome
 - feature scope
@@ -124,16 +130,37 @@ Remain in exploration while there is material ambiguity about things such as:
 Minor implementation details do not need to block planning when they can
 reasonably be decided during proposal creation.
 
-Do not force `openspec-explore` into a fixed questionnaire. Let that skill
-perform its normal exploratory workflow.
+Do not force `openspec-explore` into a fixed questionnaire. Which questions you
+ask, and how many, is yours to judge. *Whether* you ask is not.
+
+Do not create any OpenSpec artifacts during this step, even though explore mode
+permits it in general. Step 3 owns artifact creation.
 
 ### Exploration gate
 
-Continue to proposal generation when the conversation provides enough
-information to describe a coherent feature and there are no unresolved
-questions that would materially change its scope or expected behavior.
+This gate is procedural, not a judgment call. Both conditions must hold before
+Step 2:
 
-If material questions remain, continue exploration instead.
+1. You have ended at least one turn by putting clarifying questions to the user
+   and stopping for their reply.
+2. The user has answered, and no remaining question would materially change the
+   feature's scope or expected behavior.
+
+Condition 1 is not satisfied by asking questions and answering them yourself, by
+deciding the request is already clear, or by asking questions in the same turn
+that you continue past them. Control must actually return to the user.
+
+A confidently-worded feature request is not a substitute for condition 1. The
+clearer a request sounds, the more likely it is hiding a scope assumption the
+user has not stated — that is precisely what this step exists to surface.
+
+The only bypass is an explicit instruction from the user to skip clarification
+("no questions", "just build it", "don't ask, use your judgment"). Their initial
+feature request never counts as that instruction. If they do bypass, say which
+assumptions you are proceeding on, then continue.
+
+If condition 2 fails after the user answers, ask another round. Repeat until
+both hold.
 
 ---
 
@@ -341,7 +368,11 @@ one here.
 
 ### Gotchas
 - Always start with openspec-explore, even when the original request appears
-clear. Exploration can be brief when little clarification is required.
+clear — especially then. Exploration can be brief, but it can never be
+skipped or self-answered: Step 1 requires handing a turn back to the user.
+- A low-effort model reading openspec-explore's "no mandatory outputs" stance
+will tend to fall straight through Step 1 into Step 3. Step 1's exploration
+gate overrides that stance for this workflow.
 - Do not create OpenSpec artifacts during the exploration stage.
 - Do not duplicate openspec-propose artifact-generation logic.
 - Do not rerun openspec-propose when the user requests revisions to an

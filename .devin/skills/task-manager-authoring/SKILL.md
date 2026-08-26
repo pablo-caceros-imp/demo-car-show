@@ -29,7 +29,7 @@ skill to do the actual creation instead of hand-authoring the description
 and calling `createJiraIssue` directly from here: gather the content per
 the standard template below, then hand it to that skill (which validates
 it and renders it to Markdown, then builds the MCP call, via
-`scripts/task-manager/jira/create-work-item.sh`). It also documents which
+`.ai-dlc/scripts/task-manager/jira/create-work-item.sh`). It also documents which
 Markdown constructs map cleanly to Jira's ADF and which need raw ADF —
 don't re-derive that here. For other providers, continue with the steps
 below.

@@ -47,6 +47,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+# shellcheck source=../../lib/config.sh
+source "$REPO_ROOT/scripts/lib/config.sh"
 
 usage() {
   sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -91,7 +93,7 @@ if ! [[ "$ticket" =~ ^[A-Z][A-Z0-9]*-[0-9]+$ ]]; then
   exit 1
 fi
 
-config_path="${config_file:-$REPO_ROOT/ai-dlc-config.yaml}"
+config_path="${config_file:-$(ai_dlc_config_yaml)}"
 
 trim_yaml_value() {
   sed -E "s/^[[:space:]]*//; s/[[:space:]]*(#.*)?\$//; s/^[\"']//; s/[\"']\$//"

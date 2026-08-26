@@ -1,6 +1,6 @@
 ---
 name: jira-work-item-authoring
-description: Create Jira epics/stories/tasks with correctly formatted descriptions, using the scripts/task-manager/jira/create-work-item.sh script. Use when providers.taskManager.type is jira and a work item (epic/story/task) needs to be created or drafted — directly, or as the Jira-specific implementation invoked by task-manager-authoring.
+description: Create Jira epics/stories/tasks with correctly formatted descriptions, using the .ai-dlc/scripts/task-manager/jira/create-work-item.sh script. Use when providers.taskManager.type is jira and a work item (epic/story/task) needs to be created or drafted — directly, or as the Jira-specific implementation invoked by task-manager-authoring.
 ---
 
 # Jira Work Item Authoring
@@ -22,7 +22,7 @@ time.
 
 ## Files
 
-- `scripts/task-manager/jira/create-work-item.sh` — self-contained bash +
+- `.ai-dlc/scripts/task-manager/jira/create-work-item.sh` — self-contained bash +
   `jq` CLI that takes a JSON `WorkItemInput` (`level`, `title`, `sections`
   — Goal, Context, Requirements, Scope & Constraints, Acceptance criteria,
   Test notes, Depends on — plus Jira fields like `projectKey`,
@@ -33,7 +33,7 @@ time.
   (`{ tool, arguments, meta }`). It does not call Jira itself — it has no
   MCP/OAuth session; the agent takes its output and calls `mcp_call_tool`.
 
-Run it via `scripts/task-manager/jira/create-work-item.sh --input <file>`
+Run it via `.ai-dlc/scripts/task-manager/jira/create-work-item.sh --input <file>`
 (reads JSON from stdin if `--input` is omitted). It only requires `bash`
 and `jq` — no Node/npm install — so it can be copied into any project as
 a standalone file.

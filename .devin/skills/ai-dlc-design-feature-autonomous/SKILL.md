@@ -154,7 +154,7 @@ Constraints:
   requirement or the codebase and that would materially change the feature.
 
 End your response with exactly one fenced json block matching the architect
-result contract in agents/architect.md, and nothing after it.
+result contract defined by the `architect` agent, and nothing after it.
 ```
 
 The architect may spawn the `researcher` itself for a specific unknown. Do not
@@ -168,7 +168,7 @@ orchestrator does both, after the handoff.
 The architect's final response must end with exactly one fenced `json` block
 containing `result` of `PLANNING_COMPLETE` or `BLOCKED`.
 
-Validate it with `scripts/workflow/agent-result.sh --role architect`. It prints
+Validate it with `.ai-dlc/scripts/workflow/agent-result.sh --role architect`. It prints
 `NONE` for a valid architect result — planning drives no lifecycle transition,
 because no work item exists yet.
 

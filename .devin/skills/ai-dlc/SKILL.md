@@ -63,7 +63,7 @@ Check all three before reporting anything.
 **In flight** — has a work item and workflow state:
 
 ```
-scripts/workflow/workflow-list.sh
+.ai-dlc/scripts/workflow/workflow-list.sh
 ```
 
 Completed work is already excluded. For each row, the lifecycle status and the

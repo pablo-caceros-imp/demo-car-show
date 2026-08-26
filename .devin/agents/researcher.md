@@ -25,7 +25,7 @@ The Architect provides:
 ## Outputs
 - A concise research report with citations to files, docs, or sources.
 - Recommendations for the Architect.
-- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (`agents/orchestrator.md`), and nothing after it. The Architect validates this with `scripts/workflow/agent-result.sh --role researcher` before trusting it.
+- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (defined by the `orchestrator` agent), and nothing after it. The Architect validates this with `.ai-dlc/scripts/workflow/agent-result.sh --role researcher` before trusting it.
 
   ```json
   {
@@ -47,4 +47,4 @@ The Architect provides:
 ## Constraints
 - Do not implement code or produce final designs.
 - Do not make final project decisions; only inform them.
-- Never call the `scripts/workflow/` scripts or decide any lifecycle state. Report findings; the Architect uses them and owns the design.
+- Never call the `.ai-dlc/scripts/workflow/` scripts or decide any lifecycle state. Report findings; the Architect uses them and owns the design.

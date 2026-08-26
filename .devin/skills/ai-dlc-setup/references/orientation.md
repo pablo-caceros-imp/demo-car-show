@@ -62,7 +62,7 @@ across `.ai-dlc/ai-dlc-config.yaml` (scalars) and
 5. Build the **`statusByLifecycle` mapping**: read `lifecycle.states` from
    `.ai-dlc/ai-dlc-config.json` (the ai-dlc states, e.g.
    `READY_FOR_IMPLEMENTATION`, `IMPLEMENTING`, `COMPLETED` — see
-   `agents/orchestrator.md` for what each means) and map every one of them
+   the `orchestrator` agent definition for what each means) and map every one of them
    to exactly one of the literal workflow status names discovered in
    step 4 (e.g. `To Do`, `In Progress`, `Done`).
    - `BLOCKED` is the one exception: always map it to the literal string

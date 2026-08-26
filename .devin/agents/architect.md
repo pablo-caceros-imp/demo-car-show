@@ -37,7 +37,7 @@ the question.
 
 ## Outputs
 - A complete OpenSpec change: proposal.md, specs delta, design.md, tasks.md, all present and consistent with each other.
-- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (`agents/orchestrator.md`), and nothing after it.
+- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (defined by the `orchestrator` agent), and nothing after it.
 
   ```json
   {
@@ -56,9 +56,9 @@ the question.
   }
   ```
 
-  The invoking skill validates this with `scripts/workflow/agent-result.sh --role architect`, then independently verifies the artifacts actually exist (via `openspec status --change <name> --json`) before trusting a `PLANNING_COMPLETE`. `PLANNING_COMPLETE` maps to no lifecycle state — there is no work item yet — so it is a report, not a transition.
+  The invoking skill validates this with `.ai-dlc/scripts/workflow/agent-result.sh --role architect`, then independently verifies the artifacts actually exist (via `openspec status --change <name> --json`) before trusting a `PLANNING_COMPLETE`. `PLANNING_COMPLETE` maps to no lifecycle state — there is no work item yet — so it is a report, not a transition.
 
 ## Constraints
 - Do not implement code, and do not start the `openspec-apply-change` workflow — planning and implementation are separate phases owned by different roles.
 - Keep the design implementable and aligned with the requirement's scope.
-- Never call the `scripts/workflow/` scripts, create a work item, or contact the Orchestrator. Report the result; the invoking skill owns the handoff.
+- Never call the `.ai-dlc/scripts/workflow/` scripts, create a work item, or contact the Orchestrator. Report the result; the invoking skill owns the handoff.
