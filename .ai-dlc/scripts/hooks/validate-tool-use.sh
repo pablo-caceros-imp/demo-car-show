@@ -121,17 +121,6 @@ read_workspace_field() {
   ' "$file" | trim_yaml_value
 }
 
-read_flow_list() {
-  local raw="$1"
-  raw="${raw#\[}"
-  raw="${raw%\]}"
-  [[ -z "${raw//[[:space:]]/}" ]] && return 0
-  IFS=',' read -ra items <<<"$raw"
-  for item in "${items[@]}"; do
-    printf '%s\n' "$item" | trim_yaml_value
-  done
-}
-
 # Resolve the *main* repo root (not just this worktree's own top-level
 # directory — .ai-dlc/ only exists in the main checkout, not per-worktree)
 # via git-common-dir, same convention as clean-worktree.sh/validate-worktree.sh.
@@ -146,14 +135,9 @@ if [[ -f "$main_repo_root/.ai-dlc/ai-dlc-config.yaml" ]]; then
 else
   config_path="$main_repo_root/ai-dlc-config.yaml"
 fi
-protected_raw="$(read_workspace_field "$config_path" "protectedBranches" || true)"
-mapfile -t protected_branches < <(
-  if [[ -n "$protected_raw" ]]; then
-    read_flow_list "$protected_raw"
-  else
-    printf 'main\nmaster\n'
-  fi
-)
+source "$main_repo_root/scripts/lib/config.sh" 2>/dev/null \
+  || source "$main_repo_root/.ai-dlc/scripts/lib/config.sh"
+mapfile -t protected_branches < <(cfg_protected_branches)
 
 is_protected_branch() {
   local branch="$1"

@@ -7,8 +7,9 @@ stage versus Recon or Connect.
 
 Identify the concrete board/project, issue types, workflow states, and
 linking fields the task manager uses for this repository, and persist them
-in `.ai-dlc/ai-dlc-config.yaml` so other skills (e.g. `task-manager-authoring`)
-don't have to re-discover them on every run.
+across `.ai-dlc/ai-dlc-config.yaml` (scalars) and
+`.ai-dlc/ai-dlc-config.json` (collections) so other skills (e.g.
+`task-manager-authoring`) don't have to re-discover them on every run.
 
 ## Prerequisites
 
@@ -19,9 +20,10 @@ don't have to re-discover them on every run.
 
 ## Steps
 
-1. Read `.ai-dlc/ai-dlc-config.yaml`. Check whether orientation data already exists
-   under `providers.taskManager` (e.g. `project`, `issueTypes`, `workflow`,
-   `fields` — see Output below).
+1. Read both `.ai-dlc/ai-dlc-config.yaml` and `.ai-dlc/ai-dlc-config.json`.
+   Check whether orientation data already exists — `project`/`fields`
+   under `providers.taskManager` in the YAML, and `issueTypes`/`statuses`/
+   `statusByLifecycle` under `taskManager` in the JSON (see Output below).
    - If it already exists:
      - Do not overwrite it silently.
      - Report the persisted values.
@@ -58,11 +60,11 @@ don't have to re-discover them on every run.
      custom field) — note it, don't try to guess a value for it.
 
 5. Build the **`statusByLifecycle` mapping**: read `lifecycle.states` from
-   `.ai-dlc/ai-dlc-config.yaml` (the ai-dlc states, e.g. `PLANNING`,
-   `IMPLEMENTING`, `COMPLETED` — see `agents/orchestrator.md` for what
-   each means) and map every one of them to exactly one of the literal
-   workflow status names discovered in step 4 (e.g. `To Do`, `In
-   Progress`, `Done`).
+   `.ai-dlc/ai-dlc-config.json` (the ai-dlc states, e.g.
+   `READY_FOR_IMPLEMENTATION`, `IMPLEMENTING`, `COMPLETED` — see
+   `agents/orchestrator.md` for what each means) and map every one of them
+   to exactly one of the literal workflow status names discovered in
+   step 4 (e.g. `To Do`, `In Progress`, `Done`).
    - `BLOCKED` is the one exception: always map it to the literal string
      `INHERIT`, never to a real status name. It's reachable from any
      non-terminal state and always resumes back to that same state, so
@@ -72,9 +74,19 @@ don't have to re-discover them on every run.
      workflow with more or fewer statuses than the default 3), ask the
      user rather than guessing.
 
-6. Persist everything under `providers.taskManager` in
-   `.ai-dlc/ai-dlc-config.yaml` (see Output). Keep it minimal — only fields
-   actually needed by authoring/creation flows.
+6. Persist the results across the two config files, by shape (see
+   Output). Keep it minimal — only fields actually needed by
+   authoring/creation flows.
+   - **Scalars** (`type`, `mcpServer`, `cloudId`, `project.key`/`name`,
+     `fields.*`) go under `providers.taskManager` in
+     `.ai-dlc/ai-dlc-config.yaml`.
+   - **Collections** (`issueTypes`, `statuses`, `statusByLifecycle`) go
+     under `taskManager` in `.ai-dlc/ai-dlc-config.json`, so scripts can
+     read them with jq and no YAML parser.
+   - Write the JSON with a jq subtree assignment onto the existing file
+     (`jq \'.taskManager = $new\' ... > tmp && mv tmp ...`), never by
+     rewriting the whole file — the `lifecycle` section next to it is the
+     state machine and must survive untouched.
 
 7. Report a short summary: project/board selected, issue types found,
    workflow states found, the persisted `statusByLifecycle` mapping, and
@@ -85,6 +97,8 @@ don't have to re-discover them on every run.
 
 ## Output
 
+`.ai-dlc/ai-dlc-config.yaml` — scalars only:
+
 ```yaml
 providers:
   taskManager:
@@ -93,34 +107,37 @@ providers:
     project:
       key: <project/board key or id>
       name: <human-readable name>
-    issueTypes:
-      - Epic
-      - Story
-      - Task
-    workflow:
-      statuses:
-        - To Do
-        - In Progress
-        - In Review
-        - Done
-      # Every ai-dlc lifecycle state (lifecycle.states in this file) maps
-      # to exactly one literal status name above, except BLOCKED, which
-      # always maps to the literal string INHERIT (see step 5 above).
-      statusByLifecycle:
-        PLANNING: To Do
-        READY_FOR_IMPLEMENTATION: To Do
-        IMPLEMENTING: In Progress
-        READY_FOR_REVIEW: In Progress
-        REVIEWING: In Progress
-        CHANGES_REQUIRED: In Progress
-        READY_TO_MERGE: In Progress
-        RESOLVING_CONFLICTS: In Progress
-        COMPLETED: Done
-        BLOCKED: INHERIT
     fields:
       epicLink: <field id/name used to link a story to its epic>
       parentLink: <field id/name used to link a task to its parent>
 ```
+
+`.ai-dlc/ai-dlc-config.json` — the `taskManager` section only, leaving
+`lifecycle` untouched:
+
+```json
+{
+  "taskManager": {
+    "issueTypes": ["Epic", "Story", "Task"],
+    "statuses": ["To Do", "In Progress", "In Review", "Done"],
+    "statusByLifecycle": {
+      "READY_FOR_IMPLEMENTATION": "To Do",
+      "IMPLEMENTING": "In Progress",
+      "READY_FOR_REVIEW": "In Progress",
+      "REVIEWING": "In Progress",
+      "CHANGES_REQUIRED": "In Progress",
+      "READY_TO_MERGE": "In Progress",
+      "RESOLVING_CONFLICTS": "In Progress",
+      "COMPLETED": "Done",
+      "BLOCKED": "INHERIT"
+    }
+  }
+}
+```
+
+Every ai-dlc lifecycle state (`lifecycle.states` in the same JSON file)
+maps to exactly one literal status name, except `BLOCKED`, which always
+maps to the literal string `INHERIT` (see step 5 above).
 
 Exact keys depend on the provider; keep the shape but adapt field names
 to what the MCP tools actually expose. `statusByLifecycle` itself is
@@ -141,10 +158,10 @@ status names on the right-hand side vary per provider.
 - Keep persisted data limited to what's needed for creating/linking work
   items — don't dump full API responses into the config file.
 - **Before persisting `statusByLifecycle`, verify it's complete**: every
-  key in `lifecycle.states` (from `.ai-dlc/ai-dlc-config.yaml`) must appear as a
+  key in `lifecycle.states` (from `.ai-dlc/ai-dlc-config.json`) must appear as a
   key here exactly once — no state missing, none invented that isn't in
   `lifecycle.states`. Every value must be either a literal name from
-  `workflow.statuses`, or (for `BLOCKED` only) the literal string
+  `taskManager.statuses`, or (for `BLOCKED` only) the literal string
   `INHERIT`. If the check fails, fix the mapping (or ask the user)
   before writing the file — never persist a partial or inconsistent
   mapping.

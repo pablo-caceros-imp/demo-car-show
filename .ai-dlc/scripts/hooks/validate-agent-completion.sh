@@ -28,14 +28,14 @@
 #   Before trying to stop, the implementation agent must have:
 #     1. Opened/found a PR for the ticket — scripts/source-control/github/
 #        create-pr.sh records it into .ai-dlc/workflow/<TICKET>/state.json
-#        (implementation.pr.url), via `orchestration-state.sh set-pr`.
+#        (implementation.pr.url), via `workflow-fact.sh pr`.
 #     2. Actually published the implementation report to the ticket —
 #        scripts/work-items/publish-progress-report.sh --confirm records
 #        an IMPLEMENTATION_PROGRESS message for the ticket's *current*
 #        implementation cycle (.ai-dlc/workflow/<TICKET>/messages.jsonl,
-#        via `orchestration-state.sh record-message`).
+#        via `workflow-message.sh record`).
 #   This hook does not create the PR or publish the report itself — it
-#   only reads .ai-dlc/workflow/<TICKET>/ (via orchestration-state.sh) to
+#   only reads .ai-dlc/workflow/<TICKET>/ (via workflow-show.sh / workflow-message.sh) to
 #   verify the agent already did both, and tells it exactly what's still
 #   missing otherwise. Never edits those files itself.
 #
@@ -44,7 +44,8 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ORCHESTRATION_STATE_SCRIPT="$SCRIPT_DIR/../workspace/orchestration-state.sh"
+WORKFLOW_SHOW_SCRIPT="$SCRIPT_DIR/../workflow/workflow-show.sh"
+WORKFLOW_MESSAGE_SCRIPT="$SCRIPT_DIR/../workflow/workflow-message.sh"
 
 # Drain stdin (the hook payload) — nothing in it is needed for this check.
 cat >/dev/null || true
@@ -155,13 +156,14 @@ fi
 [[ -z "$ticket_id" ]] && ticket_id="$(basename "$worktree_abs")"
 
 command -v python3 >/dev/null 2>&1 || { emit_block "Cannot validate completion: python3 is not available."; exit 2; }
-[[ -x "$ORCHESTRATION_STATE_SCRIPT" ]] || { emit_block "Cannot validate completion: missing $ORCHESTRATION_STATE_SCRIPT."; exit 2; }
+[[ -x "$WORKFLOW_SHOW_SCRIPT" ]] || { emit_block "Cannot validate completion: missing $WORKFLOW_SHOW_SCRIPT."; exit 2; }
+[[ -x "$WORKFLOW_MESSAGE_SCRIPT" ]] || { emit_block "Cannot validate completion: missing $WORKFLOW_MESSAGE_SCRIPT."; exit 2; }
 
 # --- Read the ticket's workflow state and latest progress message ------
 
 missing=()
 
-if ! state_json="$("$ORCHESTRATION_STATE_SCRIPT" get --ticket "$ticket_id" --json 2>&1)"; then
+if ! state_json="$("$WORKFLOW_SHOW_SCRIPT" --ticket "$ticket_id" --json 2>&1)"; then
   emit_block "Cannot stop yet: no workflow state found for $ticket_id (.ai-dlc/workflow/$ticket_id/). The Orchestrator should have initialized it before spawning this session."
   exit 2
 fi
@@ -171,7 +173,7 @@ implementation_cycle="$(printf '%s' "$state_json" | json_field "lifecycle.cycle"
 
 [[ -z "$pr_url" ]] && missing+=("No PR recorded for $ticket_id — run scripts/source-control/github/create-pr.sh for branch '$current_branch'.")
 
-latest_progress="$("$ORCHESTRATION_STATE_SCRIPT" latest-message --ticket "$ticket_id" --type IMPLEMENTATION_PROGRESS --role "$role" 2>/dev/null || true)"
+latest_progress="$("$WORKFLOW_MESSAGE_SCRIPT" latest --ticket "$ticket_id" --type IMPLEMENTATION_PROGRESS --role "$role" 2>/dev/null || true)"
 if [[ -z "$latest_progress" || "$latest_progress" == "null" ]]; then
   missing+=("No implementation progress report published yet — run scripts/work-items/publish-progress-report.sh, call mcp_call_tool, then re-run it with --confirm.")
 else

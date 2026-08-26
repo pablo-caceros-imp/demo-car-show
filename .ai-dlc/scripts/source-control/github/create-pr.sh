@@ -5,7 +5,7 @@
 # exists (idempotent — never opens a second PR for the same branch).
 # Records the PR URL/number/status into the ticket's workflow state
 # (.ai-dlc/workflow/<TICKET>/state.json, via
-# scripts/workspace/orchestration-state.sh set-pr) so
+# scripts/workflow/workflow-fact.sh pr) so
 # scripts/hooks/validate-agent-completion.sh can verify it before Stop.
 #
 # Unlike the Jira scripts in scripts/task-manager/, `gh` is a real
@@ -36,7 +36,8 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ORCHESTRATION_STATE_SCRIPT="$REPO_ROOT/scripts/workspace/orchestration-state.sh"
+WORKFLOW_FACT_SCRIPT="$REPO_ROOT/scripts/workflow/workflow-fact.sh"
+source "$REPO_ROOT/scripts/lib/config.sh"
 
 log() { echo "$*" >&2; }
 die() { log "Error: $*"; exit 1; }
@@ -68,7 +69,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 command -v gh >/dev/null 2>&1 || die "This script requires the GitHub CLI (gh). See https://cli.github.com/."
-[[ -x "$ORCHESTRATION_STATE_SCRIPT" ]] || die "Missing $ORCHESTRATION_STATE_SCRIPT."
+[[ -x "$WORKFLOW_FACT_SCRIPT" ]] || die "Missing $WORKFLOW_FACT_SCRIPT."
 gh auth status >/dev/null 2>&1 || die "gh is not authenticated. Run 'gh auth login' first."
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "Not inside a git repository."
@@ -94,17 +95,7 @@ read_workspace_field() {
     }
   ' "$file" | trim_yaml_value
 }
-read_protected_list() {
-  local raw
-  raw="$(read_workspace_field "$config_path" "protectedBranches" || true)"
-  raw="${raw#\[}"; raw="${raw%\]}"
-  if [[ -n "${raw//[[:space:]]/}" ]]; then
-    IFS=',' read -ra items <<<"$raw"
-    for item in "${items[@]}"; do printf '%s\n' "$item" | trim_yaml_value; done
-  else
-    printf 'main\nmaster\n'
-  fi
-}
+read_protected_list() { cfg_protected_branches; }
 
 mapfile -t protected_branches < <(read_protected_list)
 for p in "${protected_branches[@]}"; do
@@ -144,7 +135,7 @@ fi
 record_pr() {
   local url="$1" number="$2" status="$3"
   if [[ "$ticket" =~ ^[A-Z][A-Z0-9]*-[0-9]+$ ]]; then
-    "$ORCHESTRATION_STATE_SCRIPT" set-pr --ticket "$ticket" \
+    "$WORKFLOW_FACT_SCRIPT" pr --ticket "$ticket" \
       --pr-url "$url" --pr-number "$number" --pr-status "$status" >/dev/null \
       || die "Failed to record the PR into .ai-dlc/workflow/$ticket/state.json."
   else

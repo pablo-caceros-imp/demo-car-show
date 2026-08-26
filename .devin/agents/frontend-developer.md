@@ -34,7 +34,7 @@ Once the implementation, tests, and docs for the ticket are done, this
 role must run the handoff sequence below before ending the session — the
 `Stop` hook (`scripts/hooks/validate-agent-completion.sh`) blocks stopping
 until both steps are confirmed done. Both scripts need the run id the
-Orchestrator started for this session (`orchestration-state.sh start-run`)
+Orchestrator started for this session (`workflow-run.sh start`)
 — pass it as `--run-id`:
 
 ```text
@@ -65,7 +65,7 @@ Once `Stop` allows the session to end, the final response must end with
 exactly one fenced `` ```json `` code block, containing exactly one JSON
 object matching the shared result contract (`agents/orchestrator.md`),
 and nothing after it. The Orchestrator validates this with
-`scripts/workspace/validate-agent-result.sh --role frontend-developer`
+`scripts/workflow/agent-result.sh --role frontend-developer`
 before trusting it.
 
 ```json
@@ -90,7 +90,7 @@ required `blockingReason`:
 ```
 
 This is the only thing the Orchestrator parses to decide the next state —
-never call `orchestration-state.sh`, merge anything, or transition the
+never call the `scripts/workflow/` scripts, merge anything, or transition the
 ticket yourself; reporting this result is the entirety of your job here.
 
 ## Outputs
@@ -101,5 +101,5 @@ ticket yourself; reporting this result is the entirety of your job here.
 ## Constraints
 - Do not change backend code unless explicitly assigned.
 - Stay within the scope of the provided frontend tasks.
-- Never call `orchestration-state.sh`, `merge-pr.sh`, or
+- Never call the `scripts/workflow/` scripts, `merge-pr.sh`, or
   `transition-work-item.sh` — those are Orchestrator-only.

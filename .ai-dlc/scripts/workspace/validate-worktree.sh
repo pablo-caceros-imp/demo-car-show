@@ -57,6 +57,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../lib/config.sh"
 
 usage() {
   sed -n '2,55p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -146,52 +147,8 @@ read_workspace_field() {
   ' "$file" | trim_yaml_value
 }
 
-read_flow_list() {
-  # Parses an inline YAML flow list like "[main, master]" into newline-
-  # separated, trimmed entries.
-  local raw="$1"
-  raw="${raw#\[}"
-  raw="${raw%\]}"
-  [[ -z "${raw//[[:space:]]/}" ]] && return 0
-  IFS=',' read -ra items <<<"$raw"
-  for item in "${items[@]}"; do
-    printf '%s\n' "$item" | trim_yaml_value
-  done
-}
-
-read_workflow_statuses() {
-  # Reads providers.taskManager.workflow.statuses, in either the inline
-  # flow-list form (`statuses: [To Do, In Progress, Done]`) or the
-  # multi-line block-list form (`statuses:` followed by `  - To Do` etc.),
-  # and prints one trimmed status name per line either way.
-  local file="$1"
-  [[ -f "$file" ]] || return 0
-  awk '
-    /^[[:space:]]*statuses:[[:space:]]*\[/ {
-      line = $0
-      sub(/^[[:space:]]*statuses:[[:space:]]*\[/, "", line)
-      sub(/\][[:space:]]*(#.*)?$/, "", line)
-      n = split(line, items, ",")
-      for (i = 1; i <= n; i++) print items[i]
-      exit
-    }
-    /^[[:space:]]*statuses:[[:space:]]*$/ { in_list = 1; next }
-    in_list {
-      if ($0 ~ /^[[:space:]]*-[[:space:]]*/) {
-        line = $0
-        sub(/^[[:space:]]*-[[:space:]]*/, "", line)
-        print line
-        next
-      }
-      if ($0 ~ /^[[:space:]]*#/ || $0 ~ /^[[:space:]]*$/) { next }
-      exit
-    }
-  ' "$file" | trim_yaml_value
-}
-
 default_directory="$(read_workspace_field "$config_path" "directory" || true)"
 default_branch_prefix="$(read_workspace_field "$config_path" "branchPrefix" || true)"
-default_protected_raw="$(read_workspace_field "$config_path" "protectedBranches" || true)"
 default_locking="$(read_workspace_field "$config_path" "locking" || true)"
 
 workspace_directory="${default_directory:-.worktrees}"
@@ -199,13 +156,7 @@ branch_prefix="${default_branch_prefix:-ai/}"
 locking_enabled=0
 [[ "${default_locking,,}" == "true" ]] && locking_enabled=1
 
-mapfile -t protected_branches < <(
-  if [[ -n "$default_protected_raw" ]]; then
-    read_flow_list "$default_protected_raw"
-  else
-    printf 'main\nmaster\n'
-  fi
-)
+mapfile -t protected_branches < <(cfg_protected_branches)
 
 # --- 2. Identify the expected work item ID ----------------------------------
 
@@ -287,7 +238,7 @@ is_dirty=0
 # --- 12. Determine whether uncommitted changes are valid for the lifecycle --
 
 if [[ -n "$lifecycle_state" ]]; then
-  mapfile -t known_statuses < <(read_workflow_statuses "$config_path")
+  mapfile -t known_statuses < <(cfg_workflow_statuses)
   if [[ "${#known_statuses[@]}" -gt 0 ]]; then
     match=0
     for s in "${known_statuses[@]}"; do

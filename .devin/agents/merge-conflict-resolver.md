@@ -30,7 +30,7 @@ The Orchestrator provides, explicitly, when spawning this role:
 ## Outputs
 - A pushed branch with the conflicts resolved and `scripts/workspace/check-no-conflicts.sh` reporting `CLEAN`.
 - A short note on what conflicted and how it was resolved, for the Reviewer's benefit.
-- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (`agents/orchestrator.md`), and nothing after it. The Orchestrator validates this with `scripts/workspace/validate-agent-result.sh --role conflict-resolver` before trusting it.
+- **Result**: the final response must end with exactly one fenced `` ```json `` code block, containing exactly one JSON object matching the shared result contract (`agents/orchestrator.md`), and nothing after it. The Orchestrator validates this with `scripts/workflow/agent-result.sh --role conflict-resolver` before trusting it.
 
   ```json
   {
@@ -50,10 +50,10 @@ The Orchestrator provides, explicitly, when spawning this role:
   }
   ```
 
-  This is the only thing the Orchestrator parses to decide the next state. You never call `orchestration-state.sh` yourself.
+  This is the only thing the Orchestrator parses to decide the next state. You never call the `scripts/workflow/` scripts yourself.
 
 ## Constraints
 - Never merge the PR — that's the Orchestrator's call, only after mergeability is re-checked and the Reviewer re-approves (see below).
-- Never transition the ticket's workflow status, and never call `orchestration-state.sh` yourself.
+- Never transition the ticket's workflow status, and never call the `scripts/workflow/` scripts yourself.
 - Never mark the PR approved, request changes, or otherwise act as the Reviewer.
 - Do not assume the prior `APPROVED` verdict still holds after resolving conflicts — the code changed. The Orchestrator will send the PR back to the Reviewer; a fresh `APPROVED` is required before anything can merge, even though it was approved before the conflict.
